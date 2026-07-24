@@ -13,20 +13,20 @@ jobs:
         os: [macos-14, macos-13, ubuntu-latest]   # arm64 macOS, Intel macOS, Linux
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-
       - uses: Homebrew/actions/setup-homebrew@master
 
-      - name: Install formula
-        run: brew install --formula --verbose ./Formula/kernrift.rb
+      # Install by tap name (Homebrew 6.x rejects a bare formula file). On a
+      # push this taps the just-updated main from GitHub -- the real user flow.
+      - name: Install from tap
+        run: brew install --verbose heniokhos-systems/kernrift/kernrift
 
       - name: brew test
-        run: brew test --formula ./Formula/kernrift.rb
+        run: brew test heniokhos-systems/kernrift/kernrift
 
       - name: brew audit (advisory)
-        run: brew audit --formula --strict ./Formula/kernrift.rb || true
+        run: brew audit --strict heniokhos-systems/kernrift/kernrift || true
 
-      - name: Smoke test — compile a program that imports the stdlib
+      - name: Smoke — compile a program that imports the stdlib
         run: |
           krc --version
           printf 'import "std/io.kr"\nfn main() -> uint64 {\n  return 0\n}\n' > imp.kr
