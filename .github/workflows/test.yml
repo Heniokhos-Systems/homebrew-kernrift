@@ -1,0 +1,34 @@
+name: test-formula
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-13, ubuntu-latest]   # arm64 macOS, Intel macOS, Linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: Homebrew/actions/setup-homebrew@master
+
+      - name: Install formula
+        run: brew install --formula --verbose ./Formula/kernrift.rb
+
+      - name: brew test
+        run: brew test --formula ./Formula/kernrift.rb
+
+      - name: brew audit (advisory)
+        run: brew audit --formula --strict ./Formula/kernrift.rb || true
+
+      - name: Smoke test — compile a program (proves krc finds its stdlib)
+        run: |
+          krc --version
+          printf 'fn main() -> uint64 {\n  print("ci ok")\n  return 0\n}\n' > hello.kr
+          krc hello.kr -o hello.krbo
+          test -f hello.krbo && echo "compiled OK on ${{ matrix.os }}"
