@@ -26,9 +26,9 @@ jobs:
       - name: brew audit (advisory)
         run: brew audit --formula --strict ./Formula/kernrift.rb || true
 
-      - name: Smoke test — compile a program (proves krc finds its stdlib)
+      - name: Smoke test — compile a program that imports the stdlib
         run: |
           krc --version
-          printf 'fn main() -> uint64 {\n  print("ci ok")\n  return 0\n}\n' > hello.kr
-          krc hello.kr -o hello.krbo
-          test -f hello.krbo && echo "compiled OK on ${{ matrix.os }}"
+          printf 'import "std/io.kr"\nfn main() -> uint64 {\n  return 0\n}\n' > imp.kr
+          krc imp.kr -o imp.krbo
+          test -f imp.krbo && echo "stdlib import resolved on ${{ matrix.os }}"
