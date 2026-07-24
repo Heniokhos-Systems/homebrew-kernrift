@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, macos-13, ubuntu-latest]   # arm64 macOS, Intel macOS, Linux
+        os: [macos-14, ubuntu-latest]   # Apple Silicon macOS + Linux (Intel macOS runners are deprecated & perpetually queued)
     runs-on: ${{ matrix.os }}
     steps:
       - uses: Homebrew/actions/setup-homebrew@master
